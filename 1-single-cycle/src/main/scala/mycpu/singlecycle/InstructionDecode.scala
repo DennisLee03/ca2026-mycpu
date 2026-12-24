@@ -49,10 +49,13 @@ class InstructionDecode extends Module {
     val decoded = Output(new DecodedInst)
   })
 
+  // Feed fetched inst. to decoder module from bootcamp
+  // Get control signals from decoder
   val decoder = Module(new riscv.Decoder)
   decoder.io.inst := io.inst
   val ctrl = decoder.io.ctrl
 
+  // Generate immediate based on is decoded format
   val imm_gen = Module(new riscv.ImmGen)
   imm_gen.io.inst   := io.inst
   imm_gen.io.format := ctrl.immFormat
@@ -81,9 +84,9 @@ class InstructionDecode extends Module {
   // ("Zifencei") says which fields of the word make it a FENCE.I and what to do with the others.
   // `is_kind(k)`: the word is an instruction of kind `k`. Mind what the table's fields hold for a
   // word that it does not cover (bootcamp 5.3; handout §T1.6).
-  val is_fence_i = ?
-  d.legal := ?
-  def is_kind(k: Kind.Type): Bool = ?
+  val is_fence_i = (io.inst(6, 0) === "b0001111".U(7.W)) && (d.funct3 === "b001".U(3.W)) // checks opcode(MiscMem) and funct3(to indentify fence and fence.i
+  d.legal := ctrl.legal || is_fence_i // defined in DecodeRows or this new FENCE.I extension
+  def is_kind(k: Kind.Type): Bool = ctrl.legal && (ctrl.kind === k)
 
   d.load   := is_kind(Kind.Load)
   d.store  := is_kind(Kind.Store)
