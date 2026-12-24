@@ -25,28 +25,30 @@ class InstructionFetch(resetPc: Long) extends Module {
   // checks its alignment again (the memory ignores the low two bits of a fetch address)
   require(resetPc >= 0 && resetPc % 4 == 0, f"the reset PC 0x$resetPc%x is not the address of an instruction")
   val io = IO(new Bundle {
-    val imem        = new riscv.MemPort
-    val active      = Input(Bool())
-    val commit      = Input(Bool())
-    val redirect    = Input(Valid(UInt(32.W)))
-    val pc          = Output(UInt(32.W))
-    val pc_plus4    = Output(UInt(32.W))
-    val next_pc     = Output(UInt(32.W))
-    val inst        = Output(UInt(32.W))
+    val imem     = new riscv.MemPort
+    val active   = Input(Bool())
+    val commit   = Input(Bool())            // to decide whether we can update pc register
+    val redirect = Input(Valid(UInt(32.W))) // result of branch: valid and target
+    val pc       = Output(UInt(32.W))       // address of the fetched instruction
+    val pc_plus4 = Output(UInt(32.W))       // address+4 of the fetched instruction
+    val next_pc  = Output(UInt(32.W))       // address of the instruction that next cycle to be executed(target or pc+4)
+    val inst     = Output(UInt(32.W))       // instruction to be decoded
     val inst_valid  = Output(Bool())
     val fetch_fault = Output(Bool())
   })
 
+  // Program Counter to store the address of the instruction for the next cycle
   val pc = RegInit(resetPc.U(32.W))
 
+  // memory request to inst. memory
   io.imem.req.valid      := io.active
   io.imem.req.bits.addr  := pc
   io.imem.req.bits.wdata := 0.U
-  io.imem.req.bits.wstrb := 0.U
+  io.imem.req.bits.wstrb := 0.U // read
 
   io.inst_valid  := io.imem.resp.valid
-  io.fetch_fault := io.imem.resp.valid && io.imem.resp.bits.error // an answer counts only while valid
-  io.inst        := Mux(io.fetch_fault, 0.U, io.imem.resp.bits.rdata)
+  io.fetch_fault := io.imem.resp.valid && io.imem.resp.bits.error     // an answer counts only while valid
+  io.inst        := Mux(io.fetch_fault, 0.U, io.imem.resp.bits.rdata) // output the fetched instruction
   io.pc          := pc
   io.pc_plus4    := pc + 4.U
 
@@ -55,5 +57,6 @@ class InstructionFetch(resetPc: Long) extends Module {
   // order, whether or not it completes in this cycle. The PC register moves there only when the
   // current instruction is done with: an instruction that waits for a device, or that halts the
   // core, must find the PC unchanged in the next cycle (bootcamp 5.4; handout §T1.1).
-  ?
+  io.next_pc := Mux(io.redirect.valid, io.redirect.bits, io.pc_plus4) // select pc+4 or target
+  when(io.commit) { pc := io.next_pc } // when the instruction finished, update the Program Counter
 }
