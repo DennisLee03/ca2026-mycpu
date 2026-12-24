@@ -1,0 +1,31 @@
+{
+ "schema": 2,
+ "student": "E64112287",
+ "email": "e64112287@gs.ncku.edu.tw",
+ "head": "38e6a0b8b6a7d427fe08e98652bee30ec82fa588",
+ "base": "8b2e54f951258d2c0c4249f0cfe5c6c2813bb741",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala"
+ ],
+ "change_sha256": "c3c837865302ee9dd0830f2043dd1085f6e06528f80dac48500cb4568433c909",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+   "line": 74,
+   "exercise": "1.4",
+   "quote": "  io.target_misaligned := transfers && misaligned",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "When transfer == 1 and misaligned == 1, imisaligned == 1 means that we have to branch/jump to target and the address of target is not aligned to 4 bytes. If the statement was wrong, test should fail at the simulations like: decoder.io.target_misaligned.poke(VALUE.B)."
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+   "line": 72,
+   "exercise": "1.4",
+   "quote": "  io.redirect.bits := Mux(d.jalr, Cat(target(31, 1), 0.U(1.W)), target)",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "Based on the RISC-V's spec, we should clear LSB of the address that ALU computes for jalr. If we wrote a wrong way like io.redirect.bits := target the test suite will fails at expect() this signal."
+  }
+ ],
+ "answered_at": "2026-12-24T17:37:09+0800"
+}
