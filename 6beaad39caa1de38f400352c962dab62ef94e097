@@ -1,0 +1,31 @@
+{
+ "schema": 2,
+ "student": "E64112287",
+ "email": "e64112287@gs.ncku.edu.tw",
+ "head": "6beaad39caa1de38f400352c962dab62ef94e097",
+ "base": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala"
+ ],
+ "change_sha256": "af7cafec805639a00650127feb22b64a7884d150c724e688a536b0d141fe4ab8",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+   "line": 28,
+   "exercise": null,
+   "quote": "    val imem     = new riscv.MemPort",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "It decides the way core and memory communicate. Within the same cycle, because we are reading from Mem type of memory in Chisel. io.imem.resp.valid"
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+   "line": 34,
+   "exercise": null,
+   "quote": "    val next_pc  = Output(UInt(32.W))       // address of the instruction that next cycle to be executed(target or pc+4)",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "It decides the next address of the program counter and it should be updated within the same cycle. When updating the register pc(pc := io.next_pc), needs next_pc."
+  }
+ ],
+ "answered_at": "2026-12-24T11:56:17+0800"
+}
