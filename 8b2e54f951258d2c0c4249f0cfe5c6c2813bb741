@@ -1,0 +1,31 @@
+{
+ "schema": 2,
+ "student": "E64112287",
+ "email": "e64112287@gs.ncku.edu.tw",
+ "head": "8b2e54f951258d2c0c4249f0cfe5c6c2813bb741",
+ "base": "6beaad39caa1de38f400352c962dab62ef94e097",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala"
+ ],
+ "change_sha256": "2ff11b06cf343c3147ed293381bc149ab12aaf825260cc9f33f30a0005238adc",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+   "line": 89,
+   "exercise": "1.2",
+   "quote": "  def is_kind(k: Kind.Type): Bool = ctrl.legal && (ctrl.kind === k)",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "Decide the kind of the decoded instruction. Current cycle. d.load, d.store, d.branch, d.jal, d.jalr in DecodedInst output port."
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+   "line": 88,
+   "exercise": "1.2",
+   "quote": "  d.legal := ctrl.legal || is_fence_i // defined in DecodeRows or this new FENCE.I extension",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "Decide whether the decoded instruction is legal or not, It should be one of DecodeRows or the new FENCE.I extension. current cycle. The output port needs it to the next EX stage."
+  }
+ ],
+ "answered_at": "2026-12-24T15:16:31+0800"
+}
