@@ -19,5 +19,5 @@
    "answer": "Because we want to choose the correct source value to the destination register, if we wrote the condition in the inner multiplexer like d.jal only or d.jalr only, the destination register will get a wrong value then the core will execute an unexpected result. We want RdSource is Link but RdSource is Alu. The return address we would use later in the program will jump to wrong address and raise some hardware exception."
   }
  ],
- "answered_at": "2026-12-25T20:52:35+0800"
+ "answered_at": "2026-12-25T20:52:46+0800"
 }
