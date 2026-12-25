@@ -1,0 +1,31 @@
+{
+ "schema": 2,
+ "student": "E64112287",
+ "email": "e64112287@gs.ncku.edu.tw",
+ "head": "4c8e839a3bd54addaae9bcc40db393e438d5e4b9",
+ "base": "38e6a0b8b6a7d427fe08e98652bee30ec82fa588",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala"
+ ],
+ "change_sha256": "333b2cc398a537cc890bcad4f0c5afa3bab9d0a809b59f60b83f7fa5a5895847",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+   "line": 99,
+   "exercise": "1.6",
+   "quote": "      1.U -> \"h0000FFFF\".U,",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "This is to map the signal \"size\" with a specific mask to comply with the contract(no sign extension on access_data).\nIf I wrote a mask like \"h0xF0F0F0F0\".U, Then the retire information compared with the golden model will report error."
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+   "line": 93,
+   "exercise": "1.6",
+   "quote": "  io.access         := io.enable && (io.load || io.store) && !io.misaligned",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "When io.enable=1, a load instruction and io.misaligned=0: io.access is 1. Because these input signals means the cpu has an access to the data port.\nSuch as dut.io.access.expect() will go wrong if my output of io.access mismatch the expected value."
+  }
+ ],
+ "answered_at": "2026-12-25T14:53:41+0800"
+}
