@@ -1,0 +1,32 @@
+{
+ "schema": 2,
+ "student": "E64112287",
+ "email": "e64112287@gs.ncku.edu.tw",
+ "head": "bcf70c65ab2cceef0a0b08fdcbeb63040d881f10",
+ "base": "9c56ca16d800e470b539656c9eae47679d646e41",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala"
+ ],
+ "change_sha256": "00e3a4b35863af3c0ee9a757a8d17117e4f8102fde0910ca8578466801a2a469",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+   "line": 149,
+   "exercise": "1.9",
+   "quote": "    stage_cause(0) := Mux(fetch.io.fetch_fault, HaltCause.BadAddress, HaltCause.Running) // IF",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "When fetch.io.fetch_fault = 1, the multiplexer chooses HaltCause.BadAddress.\nIf a test try to calculate an address which is out of range of our memory address space but we misuse the signal for this selection(any signal rather than fetch_fault).\nWe expect to get BadAddress halt in the output/records by doing .io.expect(BadAddress), but we may get Running from hardware. Then the simulation fails."
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+   "line": 100,
+   "exercise": "1.2",
+   "quote": "  d.rd_source := Mux(d.load, RdSource.Load, Mux(d.jal || d.jalr, RdSource.Link, RdSource.Alu))",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "Because we want to choose the correct source value to the destination register, if we wrote the condition in the inner multiplexer like d.jal only or d.jalr only, the destination register will get a wrong value then the core will execute an unexpected result. We want RdSource is Link but RdSource is Alu. The return address we would use later in the program will jump to wrong address and raise some hardware exception."
+  }
+ ],
+ "answered_at": "2026-12-25T21:06:24+0800"
+}
