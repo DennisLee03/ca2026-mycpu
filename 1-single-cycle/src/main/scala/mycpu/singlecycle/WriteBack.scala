@@ -18,16 +18,16 @@ import chisel3.util._
 class WriteBack extends Module {
   val io = IO(new Bundle {
     val commit       = Input(Bool())
-    val rd_write     = Input(Bool())
-    val rd           = Input(UInt(5.W))
-    val rd_source    = Input(RdSource())
-    val alu_result   = Input(UInt(32.W))
-    val load_value   = Input(UInt(32.W))
-    val pc_plus4     = Input(UInt(32.W))
-    val reg_wen      = Output(Bool())
-    val reg_wdata    = Output(UInt(32.W))
-    val retire_rd    = Output(UInt(5.W))
-    val retire_value = Output(UInt(32.W))
+    val rd_write     = Input(Bool())      // <- decoder
+    val rd           = Input(UInt(5.W))   // <- decoder
+    val rd_source    = Input(RdSource())  // <- decoder
+    val alu_result   = Input(UInt(32.W))  // <- ALU
+    val load_value   = Input(UInt(32.W))  // <- memory
+    val pc_plus4     = Input(UInt(32.W))  // <- inst fetch
+    val reg_wen      = Output(Bool())     // -> reg file
+    val reg_wdata    = Output(UInt(32.W)) // -> reg file
+    val retire_rd    = Output(UInt(5.W))  // -> record
+    val retire_value = Output(UInt(32.W)) // -> record
   })
 
   // [CA26: Exercise 1.8] The write-back value, and when a register really changes
@@ -35,8 +35,14 @@ class WriteBack extends Module {
   // exactly in a cycle in which the architectural state of some register changes because of
   // this instruction, and the retire record below reports that change (bootcamp 5.4; handout
   // §T1.2 and §T1.7).
-  val value = ?
-  val changes = ?
+  val value   = MuxLookup(io.rd_source, 0.U)(
+    Seq(
+      RdSource.Alu  -> io.alu_result,
+      RdSource.Load -> io.load_value,
+      RdSource.Link -> io.pc_plus4
+    )
+  )
+  val changes = io.commit && io.rd_write && (io.rd =/= 0.U)
 
   io.reg_wen      := changes
   io.reg_wdata    := value
