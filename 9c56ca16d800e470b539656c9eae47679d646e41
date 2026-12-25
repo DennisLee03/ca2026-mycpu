@@ -1,0 +1,31 @@
+{
+ "schema": 2,
+ "student": "E64112287",
+ "email": "e64112287@gs.ncku.edu.tw",
+ "head": "9c56ca16d800e470b539656c9eae47679d646e41",
+ "base": "4c8e839a3bd54addaae9bcc40db393e438d5e4b9",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala"
+ ],
+ "change_sha256": "7cbd536d55f9d34ef3b5028b97e2d4ed4b7101e72eeb80232e118e2c68f47ac5",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala",
+   "line": 45,
+   "exercise": "1.8",
+   "quote": "  val changes = io.commit && io.rd_write && (io.rd =/= 0.U)",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "Decide whether to write to the register file and what to record in retired information. It changes the value the destination register keep in the next cycle.\nio.retire_rd and io.retire_value need this value to choose what to retire."
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala",
+   "line": 30,
+   "exercise": null,
+   "quote": "    val retire_value = Output(UInt(32.W)) // -> record",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "This is an output port for the data from load, jalr and alu operations. We keep it in 32-bit unsigned integer to. Because this project is a rv32 machine, the result should be 32-bit and if we wrote in 16-bit data the result will be truncated and loss the thing we want."
+  }
+ ],
+ "answered_at": "2026-12-25T16:42:05+0800"
+}
