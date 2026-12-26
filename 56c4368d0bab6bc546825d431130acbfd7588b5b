@@ -1,0 +1,31 @@
+{
+ "schema": 2,
+ "student": "E64112287",
+ "email": "e64112287@gs.ncku.edu.tw",
+ "head": "56c4368d0bab6bc546825d431130acbfd7588b5b",
+ "base": "bcf70c65ab2cceef0a0b08fdcbeb63040d881f10",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala"
+ ],
+ "change_sha256": "2db1273c2411ecb358a19445850c9780715b9713c06522554ca74a5db21c4d7a",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+   "line": 54,
+   "exercise": "1.7",
+   "quote": "    io.core.resp.valid := Mux1H(select, io.devices.map(_.resp.valid))",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "We use a Mux1H for to pick the selected device, and connect its device.io.valid to core.io.valid.\nTherefore the core needs to wait for the device like serial device UART until the result is valid, and no request data lost.\nIf we wrote the multiplexer in wrong way like connecting a wrong signal to choose device's response, this will make the core hanging for a long time."
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+   "line": 28,
+   "exercise": null,
+   "quote": "    val devices = Vec(regions.size, new riscv.MemPort) // port per device",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "It's a chisel elaboration, this generates ports for the given devices.\u001b\nIf regions.size is 3, that is 3 external devices, the generator will construct 3 riscv.MemPort for these devices.\nIf we wrote regions.<other attribute>, we will get wrong amount of ports, we probably cannot mapping the port with the device and make device not found or is not able to construct the hardware."
+  }
+ ],
+ "answered_at": "2026-12-26T11:43:52+0800"
+}
