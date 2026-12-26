@@ -18,15 +18,21 @@ import mycpu.common.MemMap
   * register a request, so a device that answers in the same cycle costs no extra cycle.
   */
 class DataBus(regions: Seq[(Long, Long)]) extends Module {
+  // refer to common/Sim.scala to see the memory map
   require(regions.nonEmpty, "the bus needs at least one device")
   for (Seq((a, an), (b, _)) <- regions.sortBy(_._1).sliding(2))
     require(a + an <= b, f"the regions at 0x$a%08x and 0x$b%08x overlap")
 
   val io = IO(new Bundle {
     val core    = Flipped(new riscv.MemPort)
-    val devices = Vec(regions.size, new riscv.MemPort)
+    val devices = Vec(regions.size, new riscv.MemPort) // port per device
   })
 
+  // select(i) is a "sequence of bools"/combinational logics to choose a device to send a request
+  // like:
+  //             +-----[select(dev0) logic]----> chosen?
+  //   addr -----+-----[select(dev1) logic]----> chosen?
+  //             +-----[select(dev2) logic]----> chosen?
   val select = regions.map { case (base, size) => MemMap.in(io.core.req.bits.addr, base, size) }
 
   // [CA26: Exercise 1.7] Find the bug: address decode, and unmapped addresses
@@ -38,17 +44,20 @@ class DataBus(regions: Seq[(Long, Long)]) extends Module {
   // compiles, but one line of it breaks this rule: find it with the specs, a retire log or a
   // waveform, fix it, and explain the fix in your report.
   for ((device, hit) <- io.devices.zip(select)) {
+    // each device with a select signal
     device.req.valid := io.core.req.valid && hit
     device.req.bits  := io.core.req.bits
   }
   when(select.reduce(_ || _)) {
+    // hit a device
     io.core.req.ready  := Mux1H(select, io.devices.map(_.req.ready))
-    io.core.resp.valid := io.core.req.valid
+    io.core.resp.valid := Mux1H(select, io.devices.map(_.resp.valid))
     io.core.resp.bits  := Mux1H(select, io.devices.map(_.resp.bits))
   }.otherwise {
+    // no devices hit, no hanging -> trigger a fault
     io.core.req.ready       := true.B
     io.core.resp.valid      := io.core.req.valid
     io.core.resp.bits.rdata := 0.U
-    io.core.resp.bits.error := true.B
+    io.core.resp.bits.error := true.B            // no hanging, answer error
   }
 }
